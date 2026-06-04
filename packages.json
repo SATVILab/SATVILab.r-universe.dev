@@ -1,0 +1,47 @@
+[
+  {
+    "package": "projr",
+    "url": "https://github.com/SATVILab/projr",
+    "branch": "*release"
+  },
+  {
+    "package": "UtilsGGSV",
+    "url": "https://github.com/SATVILab/UtilsGGSV",
+    "branch": "*release"
+  },
+  {
+    "package": "DataTidyACSClinical",
+    "url": "https://github.com/SATVILab/DataTidyACSClinical",
+    "branch": "*release"
+  },
+  {
+    "package": "UtilsFaustSV",
+    "url": "https://github.com/SATVILab/UtilsFaustSV",
+    "branch": "*release"
+  },
+  {
+    "package": "UtilsCytoRSV",
+    "url": "https://github.com/SATVILab/UtilsCytoRSV",
+    "branch": "*release"
+  },
+  {
+    "package": "UtilsCompassSV",
+    "url": "https://github.com/SATVILab/UtilsCompassSV",
+    "branch": "*release"
+  },
+  {
+    "package": "UtilsDataRSV",
+    "url": "https://github.com/SATVILab/UtilsDataRSV",
+    "branch": "*release"
+  },
+  {
+    "package": "DataTidy19RodoVaccComp",
+    "url": "https://github.com/SATVILab/DataTidy19RodoVaccComp",
+    "branch": "*release"
+  },
+  {
+    "package": "DataTidyACSSOMA",
+    "url": "https://github.com/SATVILab/DataTidyACSSOMA",
+    "branch": "*release"
+  }
+]

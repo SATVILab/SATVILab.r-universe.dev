@@ -20,7 +20,7 @@ install.packages("projr", repos = c(
 Use [Bioconductor](https://bioconductor.org/install/) for COMPASS, flowCore,
 flowWorkspace and the other maintained flow packages. Select the Bioconductor
 release that matches R. For SATVI builds check [build status](https://satvilab.r-universe.dev/builds)
-and the [binary catalogue](https://github.com/SATVILab/r-binaries) before installing.
+and the [package list](https://satvilab.r-universe.dev/packages) before installing.
 A registry entry requests a build. It does not guarantee a binary for your system.
 
 For a **new** analysis in a clean library with BiocManager installed, keep
@@ -28,7 +28,11 @@ Bioconductor ahead of the optional SATVI repository.
 
 ```r
 repos <- BiocManager::repositories()
-install.packages("COMPASS", repos = repos)
+if ("COMPASS" %in% rownames(available.packages(repos = repos))) {
+  install.packages("COMPASS", repos = repos)
+} else {
+  message("COMPASS unavailable for this release. Check the compatibility notes.")
+}
 install.packages(c("MIMOSA2", "scamp"), repos = c(
   repos, SATVI = "https://satvilab.r-universe.dev"
 ))
@@ -50,10 +54,22 @@ original source or a compatible cached copy. See the
 | scamp | [RGLab 0.5.0](https://github.com/RGLab/scamp/tree/ef0a40b911c42b9bb5d98969d7e8da0fd9e79224) | Native C++ via Rcpp. Install before faust. |
 | faust | [SATVI 0.6.0](https://github.com/SATVILab/faust/tree/ece7bc5a4fecaa20976a036a4f7193584da2af48) | Analysis-changing fork. Requires scamp, flowCore and flowWorkspace including cytolib, RProtoBufLib and ncdfFlow. |
 
-The SATVI and bioc-release R-universe source indexes checked here contained
-none of the five names. The RGLab R-universe endpoint was inaccessible from
-the test environment. Check again before adding a platform build. The registry
-licence covers this repository only. Preserve upstream notices and source offers
+### Hosted build evidence
+
+The [December 2026 build report](https://github.com/SATVILab/SATVILab.r-universe.dev/issues/1#issuecomment-7650664511)
+verified MIMOSA, MIMOSA2, scamp and SATVI faust in the R 4.6.2 Linux
+x86-64 index for Ubuntu 26.04. The four archives totalled 5,765,800
+compressed bytes. MIMOSA and MIMOSA2 had vignette failures. Both scamp
+and faust failed to build on Windows ARM64. R-devel faust checks also
+failed. Check the target index and run an analysis test before relying
+on an archive. The initial audit environment could read the index but
+could not download the hosted files.
+
+For COMPASS on R 4.6, see the [isolated compatibility experiment](compat/compass/README.md).
+No patched COMPASS is registered here. Keep the historical source and
+version for a locked analysis.
+
+The registry licence covers this repository only. Preserve upstream notices and source offers
 when redistributing binaries. Run `citation("packageName")` with each installed name.
 
 - [MIMOSA](https://doi.org/10.1093/biostatistics/kxt024) by Greg Finak,

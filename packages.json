@@ -6,7 +6,8 @@
   },
   {
     "package": "UtilsGGSV",
-    "url": "https://github.com/SATVILab/UtilsGGSV"
+    "url": "https://github.com/SATVILab/UtilsGGSV",
+    "branch": "*release"
   },
   {
     "package": "DataTidyACSClinical",
@@ -19,19 +20,23 @@
   },
   {
     "package": "UtilsCytoRSV",
-    "url": "https://github.com/SATVILab/UtilsCytoRSV"
+    "url": "https://github.com/SATVILab/UtilsCytoRSV",
+    "branch": "*release"
   },
   {
     "package": "UtilsCompassSV",
-    "url": "https://github.com/SATVILab/UtilsCompassSV"
+    "url": "https://github.com/SATVILab/UtilsCompassSV",
+    "branch": "*release"
   },
   {
     "package": "UtilsDataRSV",
-    "url": "https://github.com/SATVILab/UtilsDataRSV"
+    "url": "https://github.com/SATVILab/UtilsDataRSV",
+    "branch": "*release"
   },
   {
     "package": "DataTidy19RodoVaccComp",
-    "url": "https://github.com/SATVILab/DataTidy19RodoVaccComp"
+    "url": "https://github.com/SATVILab/DataTidy19RodoVaccComp",
+    "branch": "*release"
   },
   {
     "package": "OmicScan",

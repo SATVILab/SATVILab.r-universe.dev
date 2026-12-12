@@ -15,7 +15,4 @@ install.packages("projr", repos = c(
 
 [packages.json](packages.json) tracks the latest GitHub release with `*release`.
 
-The five `Utils` packages track their default branches because they have no
-GitHub releases. `DataTidy19RodoVaccComp` also tracks its default branch
-because the archive release omits required imports. Switch these entries
-to `*release` once suitable releases are available.
+Entries without a branch follow the default branch until a stable release is available.

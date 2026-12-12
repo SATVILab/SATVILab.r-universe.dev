@@ -14,5 +14,3 @@ install.packages("projr", repos = c(
 ## Package sources
 
 [packages.json](packages.json) tracks the latest GitHub release with `*release`.
-
-Entries without a branch follow the default branch until a stable release is available.

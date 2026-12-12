@@ -16,7 +16,8 @@
   },
   {
     "package": "UtilsFaustSV",
-    "url": "https://github.com/SATVILab/UtilsFaustSV"
+    "url": "https://github.com/SATVILab/UtilsFaustSV",
+    "branch": "*release"
   },
   {
     "package": "UtilsCytoRSV",
@@ -41,6 +42,11 @@
   {
     "package": "simcyto",
     "url": "https://github.com/SATVILab/simcyto",
+    "branch": "*release"
+  },
+  {
+    "package": "stimgate",
+    "url": "https://github.com/SATVILab/stimgate",
     "branch": "*release"
   }
 ]

@@ -39,8 +39,8 @@
     "branch": "*release"
   },
   {
-    "package": "OmicScan",
-    "url": "https://github.com/SATVILab/OmicScan",
+    "package": "simcyto",
+    "url": "https://github.com/SATVILab/simcyto",
     "branch": "*release"
   }
 ]

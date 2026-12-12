@@ -1,0 +1,241 @@
+diff --git a/src/mat2vec.c b/src/mat2vec.c
+index 39fb240..fe384f2 100644
+--- a/src/mat2vec.c
++++ b/src/mat2vec.c
+@@ -15,27 +15,12 @@ SEXP mat2vec(SEXP x) {
+   int nCol = INTEGER(getAttrib(x, R_DimSymbol))[1];
+   SEXP output = PROTECT(allocVector(VECSXP, nCol));
+
+-#define HANDLE_CASE(ACCESSOR, CTYPE)                       \
+-  {                                                        \
+-    for (int i = 0; i < nCol; ++i) {                       \
+-      SET_VECTOR_ELT(output, i, allocVector(type, nRow));  \
+-      CTYPE* output_ptr = ACCESSOR(VECTOR_ELT(output, i)); \
+-      CTYPE* x_ptr = ACCESSOR(x);                          \
+-      for (int j = 0; j < nRow; ++j) {                     \
+-        output_ptr[j] = x_ptr[nRow * i + j];               \
+-      }                                                    \
+-    }                                                      \
+-    break;                                                 \
+-  }
+-
+ #define HANDLE_CASE_MEMCPY(ACCESSOR, CTYPE)                                  \
+   {                                                                          \
+     for (int i = 0; i < nCol; ++i) {                                         \
+-      char sz = sizeof(CTYPE);                                               \
+       SET_VECTOR_ELT(output, i, allocVector(type, nRow));                    \
+       SEXP elt = VECTOR_ELT(output, i);                                      \
+-      memcpy(                                                                \
+-          (char*)DATAPTR(elt), (char*)DATAPTR(x) + (i* nRow* sz), nRow* sz); \
++      memcpy(ACCESSOR(elt), ACCESSOR(x) + i * nRow, nRow * sizeof(CTYPE));   \
+     }                                                                        \
+     break;                                                                   \
+   }
+@@ -46,14 +31,19 @@ SEXP mat2vec(SEXP x) {
+     case REALSXP:
+       HANDLE_CASE_MEMCPY(REAL, double);
+     case LGLSXP:
+-      HANDLE_CASE_MEMCPY(INTEGER, int);
++      HANDLE_CASE_MEMCPY(LOGICAL, int);
+     case STRSXP:
+-      HANDLE_CASE(STRING_PTR, SEXP);
++      for (int i = 0; i < nCol; ++i) {
++        SET_VECTOR_ELT(output, i, allocVector(STRSXP, nRow));
++        SEXP elt = VECTOR_ELT(output, i);
++        for (int j = 0; j < nRow; ++j)
++          SET_STRING_ELT(elt, j, STRING_ELT(x, nRow * i + j));
++      }
++      break;
+     default:
+       error("Unhandled SEXP type '%s'", type2char(type));
+   }
+
+-#undef HANDLE_CASE
+ #undef HANDLE_CASE_MEMCPY
+
+   setAttrib(
+diff --git a/src/melt_dataframe.c b/src/melt_dataframe.c
+index 6f372fb..8f09c8a 100644
+--- a/src/melt_dataframe.c
++++ b/src/melt_dataframe.c
+@@ -17,11 +17,9 @@ SEXP rep_each_char(SEXP x, SEXP id_ind_, int each) {
+   int len = length(id_ind_);
+   PROTECT(out = allocVector(STRSXP, len * each));
+   int counter = 0;
+-  SEXP* ptr = STRING_PTR(x);
+-  SEXP* out_ptr = STRING_PTR(out);
+   for (int i = 0; i < len; ++i) {
+     for (int j = 0; j < each; ++j) {
+-      out_ptr[counter] = ptr[id_ind[i]];
++      SET_STRING_ELT(out, counter, STRING_ELT(x, id_ind[i]));
+       ++counter;
+     }
+   }
+@@ -37,11 +35,9 @@ SEXP rep_each_char(SEXP x, SEXP id_ind_, int each) {
+   case STRSXP: {                                     \
+     int counter = 0;                                 \
+     PROTECT(out = allocVector(STRSXP, len * times)); \
+-    SEXP* ptr = STRING_PTR(x);                       \
+-    SEXP* out_ptr = STRING_PTR(out);                 \
+     for (int i = 0; i < times; ++i) {                \
+       for (int j = 0; j < len; ++j) {                \
+-        out_ptr[counter] = ptr[j];                   \
++        SET_STRING_ELT(out, counter, STRING_ELT(x, j)); \
+         ++counter;                                   \
+       }                                              \
+     }                                                \
+@@ -49,12 +45,11 @@ SEXP rep_each_char(SEXP x, SEXP id_ind_, int each) {
+     return out;                                      \
+   }
+
+-#define HANDLE_CASE(RTYPE, CTYPE)                                             \
++#define HANDLE_CASE(RTYPE, CTYPE, ACCESSOR)                                   \
+   case RTYPE: {                                                               \
+-    char sz = sizeof(CTYPE);                                                  \
+     PROTECT(out = allocVector(RTYPE, len * times));                           \
+     for (int i = 0; i < times; ++i) {                                         \
+-      memcpy((char*)DATAPTR(out) + (i* len* sz), (char*)DATAPTR(x), len* sz); \
++      memcpy(ACCESSOR(out) + i * len, ACCESSOR(x), len * sizeof(CTYPE));      \
+     }                                                                         \
+     UNPROTECT(1);                                                             \
+     return out;                                                               \
+@@ -64,9 +59,9 @@ SEXP stack_vector(SEXP x, int times) {
+   SEXP out;
+   int len = length(x);
+   switch (TYPEOF(x)) {
+-    HANDLE_CASE(INTSXP, int);
+-    HANDLE_CASE(REALSXP, double);
+-    HANDLE_CASE(LGLSXP, int);
++    HANDLE_CASE(INTSXP, int, INTEGER);
++    HANDLE_CASE(REALSXP, double, REAL);
++    HANDLE_CASE(LGLSXP, int, LOGICAL);
+     HANDLE_CASE_STRING;
+   }
+
+@@ -134,7 +129,7 @@ SEXP melt_dataframe(SEXP x,
+   // populate the value array
+   SEXP value_SEXP;
+
+-#define HANDLE_CASE(RTYPE, CTYPE)                                    \
++#define HANDLE_CASE(RTYPE, CTYPE, ACCESSOR)                          \
+   case RTYPE: {                                                      \
+     PROTECT(value_SEXP = allocVector(RTYPE, value_len));             \
+     SEXP tmp;                                                        \
+@@ -144,8 +139,7 @@ SEXP melt_dataframe(SEXP x,
+       } else {                                                       \
+         tmp = VECTOR_ELT(x, val_ind[i]);                             \
+       }                                                              \
+-      memcpy((char*)DATAPTR(value_SEXP) + (i* nRow * sizeof(CTYPE)), \
+-             (char*)DATAPTR(tmp),                                    \
++      memcpy(ACCESSOR(value_SEXP) + i * nRow, ACCESSOR(tmp),         \
+              nRow * sizeof(CTYPE));                                  \
+       if (TYPEOF(VECTOR_ELT(x, val_ind[i])) != mt) {                 \
+         UNPROTECT(1);                                                \
+@@ -157,12 +151,11 @@ SEXP melt_dataframe(SEXP x,
+   int value_len = nColRep * nRow;
+   int value_type = mt;
+   switch (value_type) {
+-    HANDLE_CASE(INTSXP, int);
+-    HANDLE_CASE(REALSXP, double);
+-    HANDLE_CASE(LGLSXP, int);
++    HANDLE_CASE(INTSXP, int, INTEGER);
++    HANDLE_CASE(REALSXP, double, REAL);
++    HANDLE_CASE(LGLSXP, int, LOGICAL);
+     case STRSXP: {
+       int counter = 0;
+-      SEXP* curr_str_vec_ptr;
+       SEXP tmp;
+       PROTECT(value_SEXP = allocVector(STRSXP, value_len));
+       for (int i = 0; i < nColRep; ++i) {
+@@ -173,14 +166,12 @@ SEXP melt_dataframe(SEXP x,
+           } else {
+             PROTECT(tmp = coerceVector(curr_str_vec, STRSXP));
+           }
+-          curr_str_vec_ptr = STRING_PTR(tmp);
+         } else {
+-          curr_str_vec_ptr = STRING_PTR(curr_str_vec);
++          tmp = curr_str_vec;
+         }
+ #undef curr_str_vec
+-        SEXP* value_SEXP_ptr = STRING_PTR(value_SEXP);
+         for (int j = 0; j < nRow; ++j) {
+-          value_SEXP_ptr[counter] = curr_str_vec_ptr[j];
++          SET_STRING_ELT(value_SEXP, counter, STRING_ELT(tmp, j));
+           ++counter;
+         }
+         if (TYPEOF(VECTOR_ELT(x, val_ind[i])) != mt) {
+@@ -232,10 +223,8 @@ SEXP melt_dataframe(SEXP x,
+   SEXP names_out;
+   PROTECT(names_out = allocVector(STRSXP, out_nCol));
+
+-  SEXP* names_ptr = STRING_PTR(names);
+-  SEXP* names_out_ptr = STRING_PTR(names_out);
+   for (int i = 0; i < nColStack; ++i) {
+-    names_out_ptr[i] = names_ptr[id_ind[i]];
++    SET_STRING_ELT(names_out, i, STRING_ELT(names, id_ind[i]));
+   }
+
+   SET_STRING_ELT(names_out, nColStack, STRING_ELT(variable_name, 0));
+diff --git a/src/melt_matrix.c b/src/melt_matrix.c
+index f08e359..d8275c6 100644
+--- a/src/melt_matrix.c
++++ b/src/melt_matrix.c
+@@ -8,12 +8,9 @@ SEXP rep_row_names(SEXP x, int times) {
+   int len = length(x);
+   int counter = 0;
+   PROTECT(out = allocVector(STRSXP, len * times));
+-  SEXP* x_ptr = STRING_PTR(x);
+-  SEXP* out_ptr = STRING_PTR(out);
+   for (int i = 0; i < times; ++i) {
+     for (int j = 0; j < len; ++j) {
+-      out_ptr[counter] = x_ptr[j];
+-      // SET_STRING_ELT( out, counter, STRING_ELT(x, j) );
++      SET_STRING_ELT(out, counter, STRING_ELT(x, j));
+       ++counter;
+     }
+   }
+@@ -25,12 +22,9 @@ SEXP rep_col_names(SEXP x, int each) {
+   int len = length(x);
+   PROTECT(out = allocVector(STRSXP, len * each));
+   int counter = 0;
+-  SEXP* ptr = STRING_PTR(x);
+-  SEXP* out_ptr = STRING_PTR(out);
+   for (int i = 0; i < len; ++i) {
+     for (int j = 0; j < each; j++) {
+-      out_ptr[counter] = ptr[i];
+-      // SET_STRING_ELT( out, counter, ptr[i] );
++      SET_STRING_ELT(out, counter, STRING_ELT(x, i));
+       ++counter;
+     }
+   }
+@@ -74,10 +68,8 @@ SEXP matrix_to_vector(SEXP x, int size) {
+     }
+     case STRSXP: {
+       PROTECT(out = allocVector(STRSXP, size));
+-      SEXP* mat_ptr = STRING_PTR(x);
+-      SEXP* out_ptr = STRING_PTR(out);
+       for (int i = 0; i < size; ++i) {
+-        out_ptr[i] = mat_ptr[i];
++        SET_STRING_ELT(out, i, STRING_ELT(x, i));
+       }
+       UNPROTECT(1);
+       return out;
+diff --git a/src/transpose_list.c b/src/transpose_list.c
+index cc045b4..8738a77 100644
+--- a/src/transpose_list.c
++++ b/src/transpose_list.c
+@@ -35,7 +35,13 @@ SEXP transpose_list(SEXP x) {
+     case REALSXP:
+       HANDLE_CASE(REALSXP, double, REAL);
+     case STRSXP:
+-      HANDLE_CASE(STRSXP, SEXP, STRING_PTR);
++      for (int j = 0; j < N; ++j) {
++        SET_VECTOR_ELT(output, j, allocVector(STRSXP, n));
++        tmp = VECTOR_ELT(output, j);
++        for (int i = 0; i < n; ++i)
++          SET_STRING_ELT(tmp, i, STRING_ELT(VECTOR_ELT(x, i), j));
++      }
++      break;
+     default: {
+       Rf_error("Can't transpose a list with elements of type '%s'",
+                CHAR(type2str(type)));

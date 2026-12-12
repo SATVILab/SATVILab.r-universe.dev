@@ -15,6 +15,11 @@
     "branch": "*release"
   },
   {
+    "package": "DataTidyACSSinghania",
+    "url": "https://github.com/SATVILab/DataTidyACSSinghania-release",
+    "branch": "*release"
+  },
+  {
     "package": "UtilsFaustSV",
     "url": "https://github.com/SATVILab/UtilsFaustSV",
     "branch": "*release"

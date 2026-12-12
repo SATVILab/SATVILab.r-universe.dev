@@ -1,0 +1,37 @@
+name: Cytometry source checks
+
+on:
+  pull_request:
+    paths:
+      - packages.json
+      - tests/**
+      - .github/workflows/cytometry.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analysis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [MIMOSA, MIMOSA2, COMPASS, scamp, faust]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5'
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: any::jsonlite, any::pak
+          dependencies: '"hard"'
+      - name: Install audited source and hard dependencies
+        run: Rscript --vanilla tests/install.R "${{ matrix.package }}"
+      - name: Load package and check analysis output
+        run: Rscript --vanilla tests/analysis.R "${{ matrix.package }}"

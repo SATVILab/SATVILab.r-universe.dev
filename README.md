@@ -13,4 +13,118 @@ install.packages("projr", repos = c(
 
 ## Package sources
 
-[packages.json](packages.json) tracks the latest GitHub release with `*release`.
+[packages.json](packages.json) tracks SATVI package releases with `*release`. The cytometry sources below use immutable commits.
+
+## Cytometry packages
+
+Use [Bioconductor](https://bioconductor.org/install/) for COMPASS, flowCore,
+flowWorkspace and the other maintained flow packages. Select the Bioconductor
+release that matches R. For SATVI builds check [build status](https://satvilab.r-universe.dev/builds)
+and the [binary catalogue](https://github.com/SATVILab/r-binaries) before installing.
+A registry entry requests a build. It does not guarantee a binary for your system.
+
+For a **new** analysis in a clean library with BiocManager installed, keep
+Bioconductor ahead of the optional SATVI repository.
+
+```r
+repos <- BiocManager::repositories()
+install.packages("COMPASS", repos = repos)
+install.packages(c("MIMOSA2", "scamp"), repos = c(
+  repos, SATVI = "https://satvilab.r-universe.dev"
+))
+```
+
+For an existing analysis, restore the recorded versions and Git commits in exact
+mode. Keep the original lockfile unchanged. Removing SATVI from the repository
+list stops discovery there. Explicit Git pins still require access to the
+original source or a compatible cached copy. See the
+[restore guide](https://github.com/MiguelRodo/renvvv).
+
+### Source decisions and credit
+
+| Package | Audited source | Provider and constraints |
+|---|---|---|
+| MIMOSA | [Bioconductor 3.17, 1.38.0](https://github.com/bioc/MIMOSA/tree/477a1a320fcccbf7264aeb491d828de79b490c23) | Deprecated and removed in 3.18. Archive for historical use only. [RGLab trunk](https://github.com/RGLab/MIMOSA/tree/45b5147478b1ccc9e750483a526e53d6328b20a9) is 1.29.1. Requires Biobase, MCMCpack, modeest and RcppArmadillo. |
+| MIMOSA2 | [RGLab 0.99.0.900](https://github.com/RGLab/MIMOSA2/tree/7d341920f84e86ba2b822aff1b2d101fe354c5ac) | Separate baseline model. Needs optimx, minqa, matrixStats, ggplot2 and data.table. |
+| COMPASS | [Bioconductor 3.22, 1.48.0](https://github.com/bioc/COMPASS/tree/70d9f7d6a75f2835974dcb631f81913f068d4542) | Keep upstream. [3.24 source](https://github.com/bioc/COMPASS/tree/1388cc47b34e88176aa47689c9bd8997b37b1ea1) is 1.52.0 but absent from the 3.24 index checked here. [RGLab master](https://github.com/RGLab/COMPASS/tree/ad7b452ca4fa2deac2269eccd4762772ed499fb2) is only 1.29.5. Requires pdist, BiocStyle and Rcpp. |
+| scamp | [RGLab 0.5.0](https://github.com/RGLab/scamp/tree/ef0a40b911c42b9bb5d98969d7e8da0fd9e79224) | Native C++ via Rcpp. Install before faust. |
+| faust | [SATVI 0.6.0](https://github.com/SATVILab/faust/tree/ece7bc5a4fecaa20976a036a4f7193584da2af48) | Analysis-changing fork. Requires scamp, flowCore and flowWorkspace including cytolib, RProtoBufLib and ncdfFlow. |
+
+The SATVI and bioc-release R-universe source indexes checked here contained
+none of the five names. The RGLab R-universe endpoint was inaccessible from
+the test environment. Check again before adding a platform build. The registry
+licence covers this repository only. Preserve upstream notices and source offers
+when redistributing binaries. Run `citation("packageName")` with each installed name.
+
+- [MIMOSA](https://doi.org/10.1093/biostatistics/kxt024) by Greg Finak,
+  MIT with the Fred Hutch licence file. MIMOSA2 by Greg Finak, GPL-3.
+- [COMPASS](https://doi.org/10.1038/nbt.3187) by Lynn Lin, Kevin Ushey and
+  Greg Finak, with heatmap contributions from Raivo Kolde, Artistic-2.0.
+- [SCAMP](https://arxiv.org/abs/1807.10328) and
+  [FAUST](https://doi.org/10.1016/j.patter.2021.100372) by Evan Greene,
+  GPL-3 or later. Retain the FAUST LICENSE and upstream credits for Ckmeans.1d.dp,
+  diptest, ftnonpar and lmom in both source trees.
+
+### Why faust needs an explicit choice
+
+The SATVI fork descends from [RGLab 0.5.5](https://github.com/RGLab/FAUST/tree/f900614e98b3fb39c55c9b4f47f632cba4a9bd20).
+Sian Wood implemented post-selection supervision including multiple gates per
+marker. **By default, boundaries are clipped to the 10th and 90th percentiles
+across samples.** This can change cell assignments. Sian Wood also corrected
+logical coercion and documented supervision. Miguel Rodo fixed a logical length
+comparison, adjusted vignette error handling and bumped the version. These
+maintenance edits are distinct from the statistical change. The registry adds
+no patches. Review [the complete diff](https://github.com/SATVILab/faust/compare/f900614e98b3fb39c55c9b4f47f632cba4a9bd20...ece7bc5a4fecaa20976a036a4f7193584da2af48).
+
+Use a fresh library for each comparison. To return to upstream, select its
+commit explicitly, restart R and rerun the analysis from the original inputs.
+Do not reuse gates or cached analysis outputs from the other implementation.
+
+```r
+# With pak installed, choose a single implementation.
+pak::pkg_install(c(
+  "RGLab/scamp@ef0a40b911c42b9bb5d98969d7e8da0fd9e79224",
+  "RGLab/FAUST@f900614e98b3fb39c55c9b4f47f632cba4a9bd20"
+))
+# For SATVI behaviour substitute SATVILab/faust@ece7bc5a4fecaa20976a036a4f7193584da2af48.
+```
+
+The CompACSCyTOFTCells profiles at `8ed33b3` include COMPASS 1.36.2,
+MIMOSA 1.36.0 and MiguelRodo/faust 0.5.5 (`f32a65a`). Comp24StimGate
+at `3c8376f` uses COMPASS 1.44.0, RGLab/MIMOSA 1.29.1 (`45b5147`) and
+RGLab/FAUST 0.5.5 (`f900614`). Both faust environments pin scamp `ef0a40b`.
+Version strings alone cannot distinguish these faust revisions.
+
+### Verification
+
+[CI](.github/workflows/cytometry.yml) runs separate source and analysis checks
+for each package. To repeat in a disposable R library with pak and jsonlite,
+replace `MIMOSA2` with any row name above.
+
+```sh
+Rscript --vanilla tests/install.R MIMOSA2
+Rscript --vanilla tests/analysis.R MIMOSA2
+```
+
+On Debian 13 x86-64 with R 4.5.3, local source installs and namespace loads
+passed for MIMOSA 1.38.0, MIMOSA2 0.99.0.900, COMPASS 1.48.0 and scamp
+0.5.0. Checks cover posterior FDR, simulated cell counts, functionality
+scores and seeded clustering. [Ubuntu 24.04 CI with R 4.5](https://github.com/SATVILab/SATVILab.r-universe.dev/actions/runs/48960708247)
+passed all five install and analysis checks, including the SATVI fork at the
+revision above. Its regression test verifies default and per-gate clipping
+through the installed namespace. No macOS, Windows or published R-universe
+binary is certified by these checks.
+
+Historical checks used each package's locked revision with the same
+[analysis assertions](tests/analysis.R). Each row measures elapsed time for
+a source install into a fresh target library and a separate R session for
+the analysis. Dependencies were already installed. The builds ran alongside
+other jobs with reduced compiler optimization. These timings exclude
+the rest of the historical environments.
+
+| Analysis | Package | Upstream commit | Seconds | Result |
+|---|---|---|---:|---|
+| CompACSCyTOFTCells | MIMOSA 1.36.0 | [aedd0eb](https://github.com/bioc/MIMOSA/commit/aedd0eb3ed921fe6ec05bf7b6b8d4da017da2eb6) | 131 | FDR passed |
+| CompACSCyTOFTCells | COMPASS 1.36.2 | [920d377](https://github.com/bioc/COMPASS/commit/920d377ea958ea1441e02e7c993ac33482c72eac) | 145 | Scores passed |
+| Comp24StimGate | MIMOSA 1.29.1 | [45b5147](https://github.com/RGLab/MIMOSA/commit/45b5147478b1ccc9e750483a526e53d6328b20a9) | 164 | FDR passed |
+| Comp24StimGate | COMPASS 1.44.0 | [865b5b9](https://github.com/bioc/COMPASS/commit/865b5b905e1a0411d2d226dee6cb6d081b5055d4) | 96 | Scores passed |

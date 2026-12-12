@@ -53,5 +53,25 @@
     "package": "UtilsFlowSOMSV",
     "url": "https://github.com/SATVILab/UtilsFlowSOMSV",
     "branch": "*release"
+  },
+  {
+    "package": "MIMOSA",
+    "url": "https://github.com/bioc/MIMOSA",
+    "branch": "477a1a320fcccbf7264aeb491d828de79b490c23"
+  },
+  {
+    "package": "MIMOSA2",
+    "url": "https://github.com/RGLab/MIMOSA2",
+    "branch": "7d341920f84e86ba2b822aff1b2d101fe354c5ac"
+  },
+  {
+    "package": "scamp",
+    "url": "https://github.com/RGLab/scamp",
+    "branch": "ef0a40b911c42b9bb5d98969d7e8da0fd9e79224"
+  },
+  {
+    "package": "faust",
+    "url": "https://github.com/SATVILab/faust",
+    "branch": "ece7bc5a4fecaa20976a036a4f7193584da2af48"
   }
 ]

@@ -5,6 +5,9 @@ check_package <- function(package) {
   set.seed(42)
 
   if (package == "MIMOSA2") {
+    # Beta(1,1) gives each of the ten outcomes the same probability.
+    extremes <- MIMOSA2::bbll(c(0, log(2)), n = c(9, 9), k = c(0, 9))
+    stopifnot(isTRUE(all.equal(extremes, rep(-log(10), 2))))
     simulated <- MIMOSA2::simulate_MIMOSA2(P = 100)
     stopifnot(length(simulated$truth) == 100L)
     for (group in colnames(simulated$Ntot)) {

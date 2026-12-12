@@ -4,15 +4,8 @@ package <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(package) == 1L)
 registry <- jsonlite::read_json("packages.json", simplifyVector = TRUE)
 
-# Test this analysis-changing fork before adding it to packages.json.
-if (!"faust" %in% registry$package) {
-  registry <- rbind(registry, data.frame(
-    package = "faust", url = "https://github.com/SATVILab/faust",
-    branch = "ece7bc5a4fecaa20976a036a4f7193584da2af48"
-  ))
-}
-
 if (package == "COMPASS") {
+  stopifnot(!"COMPASS" %in% registry$package)
   pak::pkg_install("bioc::COMPASS", ask = FALSE)
 } else {
   targets <- if (package == "faust") c("scamp", package) else package

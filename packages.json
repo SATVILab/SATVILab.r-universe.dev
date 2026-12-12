@@ -48,5 +48,10 @@
     "package": "stimgate",
     "url": "https://github.com/SATVILab/stimgate",
     "branch": "*release"
+  },
+  {
+    "package": "UtilsFlowSOMSV",
+    "url": "https://github.com/SATVILab/UtilsFlowSOMSV",
+    "branch": "*release"
   }
 ]

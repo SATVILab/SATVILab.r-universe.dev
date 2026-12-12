@@ -1,50 +1,16 @@
-name: COMPASS compatibility
+name: Test the hosted COMPASS binary
 
 on:
-  pull_request:
-    paths:
-      - compat/compass/**
-      - packages.json
-      - .github/workflows/compass-r46.yml
-  workflow_dispatch:
+  push:
+    branches: [verify/compass-download]
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  baseline:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: bioc/COMPASS
-          ref: 865b5b905e1a0411d2d226dee6cb6d081b5055d4
-          path: COMPASS
-          persist-credentials: false
-      - uses: r-lib/actions/setup-r@v2
-        with:
-          r-version: '4.5'
-          use-public-rspm: true
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          working-directory: COMPASS
-          packages: deps::.
-          dependencies: '"hard"'
-      - run: R CMD INSTALL COMPASS
-      - run: Rscript --vanilla compat/compass/compare.R "baseline" reference.rds
-      - uses: actions/upload-artifact@v4
-        with:
-          name: historical-results
-          path: reference.rds
-          retention-days: 1
-
-  patched:
-    needs: baseline
-    runs-on: ubuntu-24.04
+  hosted:
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -71,8 +37,35 @@ jobs:
           working-directory: COMPASS
           packages: deps::.
           dependencies: '"hard"'
-      - run: R CMD INSTALL COMPASS
+      - name: Verify the indexed binary and install it without a source build
+        env:
+          PIN: ${{ steps.registry.outputs.sha }}
+        run: |
+          set -euo pipefail
+          source /etc/os-release
+          test "$VERSION_CODENAME" = resolute
+          base=https://satvilab.r-universe.dev/bin/linux/resolute-x86_64/4.6/src/contrib
+          curl -fsSL --retry 2 "$base/PACKAGES.gz?check=1.52.0.9001" | gzip -dc > PACKAGES
+          Rscript --vanilla -e '
+            x <- read.dcf("PACKAGES")
+            x <- x[x[,"Package"]=="COMPASS", , drop=FALSE]
+            stopifnot(nrow(x)==1, x[,"Version"]=="1.52.0.9001",
+                      startsWith(x[,"Built"],"R 4.6."), x[,"Platform"]==R.version$platform)
+            writeLines(x[,"SHA256"],"digest")
+          '
+          digest=$(cat digest)
+          test "$digest" = 646f291d888c17a9f590dde9880919ec5827104b5eab7f5f702a77626a0a7fe4
+          archive=COMPASS_1.52.0.9001.tar.gz
+          curl -fsSL --retry 2 "$base/$archive?sha256=$digest" -o "$archive"
+          echo "$digest  $archive" | sha256sum -c -
+          curl -fsSL --retry 2 https://satvilab.r-universe.dev/api/packages/COMPASS | jq -e --arg sha "$PIN" --arg digest "$digest" '.RemoteSha==$sha and any(._binaries[]; .commit==$sha and .status=="success" and (.fileid|endswith($digest)))'
+          tar tzf "$archive" | grep -Fx COMPASS/libs/COMPASS.so
+          R CMD INSTALL "$archive" 2>&1 | tee binary-install.log
+          grep -F '* installing *binary* package' binary-install.log
+
       - uses: actions/download-artifact@v4
         with:
           name: historical-results
+          run-id: 49009582239
+          github-token: ${{ github.token }}
       - run: Rscript --vanilla compat/compass/compare.R "registered" reference.rds

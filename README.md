@@ -17,26 +17,42 @@ install.packages("projr", repos = c(
 
 ## Cytometry packages
 
-Use [Bioconductor](https://bioconductor.org/install/) for COMPASS, flowCore,
+Use [Bioconductor](https://bioconductor.org/install/) for flowCore,
 flowWorkspace and the other maintained flow packages. Select the Bioconductor
 release that matches R. For SATVI builds check [build status](https://satvilab.r-universe.dev/builds)
 and the [package list](https://satvilab.r-universe.dev/packages) before installing.
 A registry entry requests a build. It does not guarantee a binary for your system.
 
-For a **new** analysis in a clean library with BiocManager installed, keep
-Bioconductor ahead of the optional SATVI repository.
+### COMPASS on R 4.6
+
+For a **new** project on R 4.6 with Bioconductor 3.24, SATVI requests a
+[compatibility build](https://github.com/MiguelRodo/COMPASS/tree/5df1241889a3fb5875354c4fa732fbae806a9605)
+of COMPASS **1.52.0.9001**. The fork updates four native data reshaping
+helpers for R 4.6. The statistical model is unchanged. The version suffix
+distinguishes this build from Bioconductor 1.52.0. See the
+[upstream fix](https://github.com/RGLab/COMPASS/pull/86) and
+[comparison with a historical fit](compat/compass/README.md).
+
+Once indexed, install the fork explicitly in a fresh library with jsonlite and BiocManager. Use
+Bioconductor for its dependencies and check the selected revision.
 
 ```r
-repos <- BiocManager::repositories()
-if ("COMPASS" %in% rownames(available.packages(repos = repos))) {
-  install.packages("COMPASS", repos = repos)
-} else {
-  message("COMPASS unavailable for this release. Check the compatibility notes.")
-}
-install.packages(c("MIMOSA2", "scamp"), repos = c(
-  repos, SATVI = "https://satvilab.r-universe.dev"
-))
+satvi <- "https://satvilab.r-universe.dev"
+stopifnot(getRversion() >= "4.6", getRversion() < "4.7",
+          as.character(BiocManager::version()) == "3.24")
+info <- jsonlite::fromJSON(paste0(satvi, "/api/packages/COMPASS"))
+stopifnot(info$Version == "1.52.0.9001",
+          identical(info$RemoteSha, "5df1241889a3fb5875354c4fa732fbae806a9605"))
+deps <- tools::package_dependencies("COMPASS", db = available.packages(repos = satvi))
+BiocManager::install(deps$COMPASS, update = FALSE, ask = FALSE)
+install.packages("COMPASS", repos = satvi, dependencies = FALSE)
+stopifnot(as.character(packageVersion("COMPASS")) == info$Version,
+          identical(packageDescription("COMPASS", fields = "RemoteSha"), info$RemoteSha))
 ```
+
+For other releases prefer the matching upstream package. Remove the SATVI
+repository when switching back, use a fresh library and compare results.
+A newer fork can take priority even when its repository appears last.
 
 For an existing analysis, restore the recorded versions and Git commits in exact
 mode. Keep the original lockfile unchanged. Removing SATVI from the repository
@@ -50,7 +66,7 @@ original source or a compatible cached copy. See the
 |---|---|---|
 | MIMOSA | [Bioconductor 3.17, 1.38.0](https://github.com/bioc/MIMOSA/tree/477a1a320fcccbf7264aeb491d828de79b490c23) | Deprecated and removed in 3.18. Archive for historical use only. [RGLab trunk](https://github.com/RGLab/MIMOSA/tree/45b5147478b1ccc9e750483a526e53d6328b20a9) is 1.29.1. Requires Biobase, MCMCpack, modeest and RcppArmadillo. |
 | MIMOSA2 | [RGLab 0.99.0.900](https://github.com/RGLab/MIMOSA2/tree/7d341920f84e86ba2b822aff1b2d101fe354c5ac) | Separate baseline model. Needs optimx, minqa, matrixStats, ggplot2 and data.table. |
-| COMPASS | [Bioconductor 3.22, 1.48.0](https://github.com/bioc/COMPASS/tree/70d9f7d6a75f2835974dcb631f81913f068d4542) | Keep upstream. [3.24 source](https://github.com/bioc/COMPASS/tree/1388cc47b34e88176aa47689c9bd8997b37b1ea1) is 1.52.0 but absent from the 3.24 index checked here. [RGLab master](https://github.com/RGLab/COMPASS/tree/ad7b452ca4fa2deac2269eccd4762772ed499fb2) is only 1.29.5. Requires pdist, BiocStyle and Rcpp. |
+| COMPASS | [Bioconductor 3.22, 1.48.0](https://github.com/bioc/COMPASS/tree/70d9f7d6a75f2835974dcb631f81913f068d4542) | The SATVI compatibility fork starts from the [3.24 source](https://github.com/bioc/COMPASS/tree/1388cc47b34e88176aa47689c9bd8997b37b1ea1) at 1.52.0, absent from the 3.24 index checked here. [RGLab master](https://github.com/RGLab/COMPASS/tree/ad7b452ca4fa2deac2269eccd4762772ed499fb2) is only 1.29.5. Requires pdist, BiocStyle and Rcpp. |
 | scamp | [RGLab 0.5.0](https://github.com/RGLab/scamp/tree/ef0a40b911c42b9bb5d98969d7e8da0fd9e79224) | Native C++ via Rcpp. Install before faust. |
 | faust | [SATVI 0.6.0](https://github.com/SATVILab/faust/tree/ece7bc5a4fecaa20976a036a4f7193584da2af48) | Analysis-changing fork. Requires scamp, flowCore and flowWorkspace including cytolib, RProtoBufLib and ncdfFlow. |
 
@@ -64,10 +80,6 @@ and faust failed to build on Windows ARM64. R-devel faust checks also
 failed. Check the target index and run an analysis test before relying
 on an archive. The initial audit environment could read the index but
 could not download the hosted files.
-
-For COMPASS on R 4.6, see the [isolated compatibility experiment](compat/compass/README.md).
-No patched COMPASS is registered here. Keep the historical source and
-version for a locked analysis.
 
 The registry licence covers this repository only. Preserve upstream notices and source offers
 when redistributing binaries. Run `citation("packageName")` with each installed name.

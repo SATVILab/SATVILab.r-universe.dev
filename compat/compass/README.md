@@ -14,7 +14,17 @@ metadata, the SATVI registry and all project pins unchanged. Apply it only
 in a disposable library. A patched build reports the original version and
 must stay out of shared caches and distribution channels.
 
-## Reproduce
+## Registered compatibility build
+
+The SATVI registry pins [MiguelRodo/COMPASS at 5df1241889a3fb5875354c4fa732fbae806a9605](https://github.com/MiguelRodo/COMPASS/tree/5df1241889a3fb5875354c4fa732fbae806a9605)
+with a separate version, 1.52.0.9001. The fork carries the native compatibility
+changes and regression tests. The [upstream PR](https://github.com/RGLab/COMPASS/pull/86)
+targets the older RGLab master branch. The registry uses the Bioconductor
+3.24 source line. The hosted comparison tests the registered revision directly.
+To retire the fork, verify the official R 4.6 build and repeat the comparisons
+before removing the entry. Keep previous project pins unchanged.
+
+## Reproduce the original experiment
 
 The [workflow](../../.github/workflows/compass-r46.yml) uses two clean
 Linux jobs. To reproduce locally from the registry checkout, use fresh

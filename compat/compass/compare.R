@@ -1,8 +1,8 @@
 # Compare the same fit and reshape inputs in separate, clean R sessions.
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) == 2L, args[1] %in% c("baseline", "patched"))
+stopifnot(length(args) == 2L, args[1] %in% c("baseline", "patched", "registered"))
 baseline <- args[1] == "baseline"
-expected <- if (baseline) "1.44.0" else "1.52.0"
+expected <- switch(args[1], baseline = "1.44.0", patched = "1.52.0", registered = "1.52.0.9001")
 stopifnot(requireNamespace("COMPASS", quietly = TRUE),
           as.character(packageVersion("COMPASS")) == expected)
 message(R.version.string, " / COMPASS ", expected)

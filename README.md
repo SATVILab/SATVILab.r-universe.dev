@@ -24,11 +24,17 @@ install.packages(c("DataTidyGelaDURT", "DataTidyACSSoma", "DataTidyACSRISK6"),
                  repos = c("https://satvilab.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
-- [DataTidyGelaDURT](https://github.com/SATVILab/DataTidyGelaDURT) contains the processed data for the BCG vaccination study. The registry pins package 1.2.0. For the original publication, use the [historical release](https://github.com/SATVILab/DataTidyGelaDURT/releases/tag/v1.0.0).
+- [DataTidyGelaDURT](https://github.com/SATVILab/DataTidyGelaDURT) contains the processed data for the BCG vaccination study. For the original publication, use the [historical release](https://github.com/SATVILab/DataTidyGelaDURT/releases/tag/v1.0.0).
 - [DataTidyACSSoma](https://github.com/SATVILab/DataTidyACSSoma) provides processed SOMAScan measurements from the Adolescent Cohort Study.
 - [DataTidyACSRISK6](https://github.com/SATVILab/DataTidyACSRISK6) provides RISK6 scores from the same cohort.
+- [DataTidyACSClinical](https://github.com/SATVILab/DataTidyACSClinical) provides clinical data for the cohort.
+- [DataTidy24TBVaccSexDiff](https://github.com/SATVILab/DataTidy24TBVaccSexDiff) provides vaccine response data for the analysis of sex differences. Use v1.14.1 or later for the correct package identity.
 
-The registry pins all three sources to the commits in `packages.json`. See each package for study attribution and terms of reuse.
+These five packages track GitHub releases. Use the recorded revisions to reproduce historical analyses.
+
+## Teaching datasets
+
+[DataTidyRodo](https://github.com/MiguelRodo/DataTidyRodo/tree/39edf409fcced9f8d9cb116e41d125169a90acbf) 0.2.0 is pinned to a reviewed revision. Install it from the SATVILab universe with `install.packages("DataTidyRodo", repos = "https://satvilab.r-universe.dev")`. Consult the [source and reuse notes](https://github.com/MiguelRodo/DataTidyRodo/blob/39edf409fcced9f8d9cb116e41d125169a90acbf/LICENSE) for each dataset.
 
 ## Cytometry packages
 

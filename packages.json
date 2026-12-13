@@ -87,16 +87,26 @@
   {
     "package": "DataTidyGelaDURT",
     "url": "https://github.com/SATVILab/DataTidyGelaDURT",
-    "branch": "e410615662d6a350490dc6d0a22c349f7bd20892"
+    "branch": "*release"
   },
   {
     "package": "DataTidyACSSoma",
     "url": "https://github.com/SATVILab/DataTidyACSSoma",
-    "branch": "9a819553465e9e2281e6a1cfc93875e97a03b71c"
+    "branch": "*release"
   },
   {
     "package": "DataTidyACSRISK6",
     "url": "https://github.com/SATVILab/DataTidyACSRISK6",
-    "branch": "83527323aad8eee30c9b29c8d14349e5e8cecec8"
+    "branch": "*release"
+  },
+  {
+    "package": "DataTidy24TBVaccSexDiff",
+    "url": "https://github.com/SATVILab/DataTidy24TBVaccSexDiff",
+    "branch": "*release"
+  },
+  {
+    "package": "DataTidyRodo",
+    "url": "https://github.com/MiguelRodo/DataTidyRodo",
+    "branch": "39edf409fcced9f8d9cb116e41d125169a90acbf"
   }
 ]

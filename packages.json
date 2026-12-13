@@ -92,11 +92,11 @@
   {
     "package": "DataTidyACSSoma",
     "url": "https://github.com/SATVILab/DataTidyACSSoma",
-    "branch": "b64d697e1e061d361c472ccc63b5cf1ab5e85f53"
+    "branch": "9a819553465e9e2281e6a1cfc93875e97a03b71c"
   },
   {
     "package": "DataTidyACSRISK6",
     "url": "https://github.com/SATVILab/DataTidyACSRISK6",
-    "branch": "4f981869a97de9056ec86140d015359bece65e3d"
+    "branch": "83527323aad8eee30c9b29c8d14349e5e8cecec8"
   }
 ]

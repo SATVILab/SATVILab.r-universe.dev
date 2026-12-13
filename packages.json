@@ -83,5 +83,20 @@
     "package": "COMPASS",
     "url": "https://github.com/MiguelRodo/COMPASS",
     "branch": "5df1241889a3fb5875354c4fa732fbae806a9605"
+  },
+  {
+    "package": "DataTidyGelaDURT",
+    "url": "https://github.com/SATVILab/DataTidyGelaDURT",
+    "branch": "e410615662d6a350490dc6d0a22c349f7bd20892"
+  },
+  {
+    "package": "DataTidyACSSoma",
+    "url": "https://github.com/SATVILab/DataTidyACSSoma",
+    "branch": "b64d697e1e061d361c472ccc63b5cf1ab5e85f53"
+  },
+  {
+    "package": "DataTidyACSRISK6",
+    "url": "https://github.com/SATVILab/DataTidyACSRISK6",
+    "branch": "4f981869a97de9056ec86140d015359bece65e3d"
   }
 ]

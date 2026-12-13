@@ -13,7 +13,22 @@ install.packages("projr", repos = c(
 
 ## Package sources
 
-[packages.json](packages.json) tracks SATVI package releases with `*release`. The cytometry sources below use immutable commits.
+[packages.json](packages.json) tracks tagged releases with `*release` and pins selected sources to exact commits.
+
+## Study datasets
+
+After the [builds](https://satvilab.r-universe.dev/builds) succeed, install the data packages in R.
+
+```r
+install.packages(c("DataTidyGelaDURT", "DataTidyACSSoma", "DataTidyACSRISK6"),
+                 repos = c("https://satvilab.r-universe.dev", "https://cloud.r-project.org"))
+```
+
+- [DataTidyGelaDURT](https://github.com/SATVILab/DataTidyGelaDURT) contains the processed data for the BCG vaccination study. The registry pins package 1.2.0. For the original publication, use the [historical release](https://github.com/SATVILab/DataTidyGelaDURT/releases/tag/v1.0.0).
+- [DataTidyACSSoma](https://github.com/SATVILab/DataTidyACSSoma) provides processed SOMAScan measurements from the Adolescent Cohort Study.
+- [DataTidyACSRISK6](https://github.com/SATVILab/DataTidyACSRISK6) provides RISK6 scores from the same cohort.
+
+The registry pins all three sources to the commits in `packages.json`. See each package for study attribution and terms of reuse.
 
 ## Cytometry packages
 
